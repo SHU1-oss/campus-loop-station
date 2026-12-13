@@ -540,7 +540,7 @@ def render_zoom_segment(slide, dur, zoom_in, out_path):
         FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080",
         "-r", str(fps), "-i", "-",
-        "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", "22",
+        "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-tune", "stillimage",
         "-r", str(fps), "-pix_fmt", "yuv420p", str(out_path),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
