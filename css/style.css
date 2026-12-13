@@ -146,7 +146,7 @@ button{font:inherit;color:inherit}
 .info-card{
   position:absolute;right:clamp(18px,4.5vw,64px);bottom:19vh;width:310px;padding:20px 22px 18px;
   background:rgba(10,28,24,.78);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);
-  border-radius:16px;color:#eef6f1;pointer-events:auto;opacity:0;transform:translateY(14px);transition:.45s;visibility:hidden;
+  border-radius:16px;color:#eef6f1;pointer-events:auto;opacity:0;visibility:hidden;
 }
 .info-card.show{opacity:1;transform:none;visibility:visible}
 .info-head{display:flex;justify-content:space-between;align-items:center}
@@ -374,7 +374,7 @@ body.ui-off #scene-wrap{background:#e9ece7}
     display:block;position:relative;z-index:2;min-height:100svh;
     padding:92px 16px 160px;pointer-events:none;
   }
-  .stage-head{max-width:330px;color:#143a31;transition:opacity .35s ease}
+  .stage-head{max-width:330px;color:#143a31}
   .stage-focus .stage-head{opacity:0}
   .stage-kicker{margin:0 0 10px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#4c7264}
   .stage-head h2{margin:0;font-size:26px;line-height:1.22;font-weight:600;letter-spacing:-.01em}

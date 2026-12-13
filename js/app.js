@@ -421,7 +421,6 @@ document.querySelectorAll('.view-switch button').forEach((b) => {
     document.querySelectorAll('.view-switch button').forEach((x) => {
       x.classList.toggle('active', x.dataset.view === v);
     });
-    hideInfo();
     document.body.classList.toggle('stage-focus', v !== 'hero');
     if (v === 'explode') {
       exploded = true;
@@ -460,8 +459,13 @@ onScroll();
 
 /* 离开首屏 / 三维舞台后收起模块卡片 */
 const stageSection = document.getElementById('stage');
+function stageOnScreen() {
+  return !!stageSection && getComputedStyle(stageSection).display !== 'none';
+}
 window.addEventListener('scroll', () => {
   if (!stageSection || !infoCard.classList.contains('show')) return;
+  /* 桌面 / 平板没有独立舞台，滚动时不收起卡片 */
+  if (!stageOnScreen()) return;
   if (window.scrollY > stageSection.offsetTop + stageSection.offsetHeight - 160) hideInfo();
 }, { passive: true });
 
