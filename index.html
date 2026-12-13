@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>循归 LOOPBACK · 校园循环资源模块化分类收纳站</title>
+  <meta name="description" content="循归 LOOPBACK 是一套面向校园的模块化循环资源分类收纳站：双面投取、五类模块、可拆解结构、满溢感知与积分闭环。">
+  <meta name="theme-color" content="#0e2a24">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="scene-wrap" aria-hidden="true">
+    <canvas id="scene"></canvas>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#top" aria-label="循归首页">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M7 19c0-6 4.4-11 11-11 3.2 0 5.8 1.1 7 2.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M25 13c0 6-4.4 11-11 11-3.2 0-5.8-1.1-7-2.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M22 5.5 25.4 11h-6.2" fill="currentColor"/><path d="M10 26.5 6.6 21h6.2" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">循归 <em>LOOPBACK</em></span>
+    </a>
+    <nav class="nav">
+      <a href="#problem">问题</a>
+      <a href="#system">系统</a>
+      <a href="#modules">模块</a>
+      <a href="#structure">结构</a>
+      <a href="#specs">参数</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="nightBtn" aria-label="切换夜景" title="夜景模式">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="gh-btn" href="https://github.com/SHU1-oss/campus-loop-station" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.3 11.3 0 0 0-3.6 22c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.6 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.3 11.3 0 0 0 12 .7Z"/></svg>
+        <span>源代码</span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-label="展开菜单"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grain"></div>
+      <div class="hero-copy">
+        <p class="eyebrow reveal">2026 · 数媒静态设计 / 产品设计</p>
+        <h1 class="reveal">
+          <span>让校园的废弃物</span>
+          <span class="serif">重新开始流动。</span>
+        </h1>
+        <p class="lede reveal">
+          循归是一套以 <b>600 mm 标准模数</b> 生长的校园循环资源站。
+          正面投递、背面取用，让瓶罐、纸箱、书籍与小件电子废弃物
+          在同一条流线上完成分类、暂存与再流通。
+        </p>
+        <div class="hero-actions reveal">
+          <a class="btn primary" href="#system">进入方案 <span>↗</span></a>
+          <a class="btn ghost" href="docs/design-book.pdf" target="_blank" rel="noopener">设计说明书</a>
+        </div>
+        <div class="hero-meta reveal">
+          <div><strong>3000 × 900 × 2200</strong><span>整站尺寸 / mm</span></div>
+          <div><strong>5 + 1</strong><span>功能模块 + 智能终端</span></div>
+          <div><strong>92%</strong><span>材料可回收率</span></div>
+        </div>
+      </div>
+
+      <div class="hero-rail" id="moduleRail">
+        <button class="rail-item active" data-module="V01"><i>01</i><span>瓶罐</span></button>
+        <button class="rail-item" data-module="P01"><i>02</i><span>纸箱</span></button>
+        <button class="rail-item" data-module="B01"><i>03</i><span>书物</span></button>
+        <button class="rail-item" data-module="E01"><i>04</i><span>电子</span></button>
+        <button class="rail-item" data-module="S01"><i>05</i><span>终端</span></button>
+      </div>
+
+      <aside class="info-card" id="infoCard">
+        <div class="info-head">
+          <span class="info-id" id="infoId">V01</span>
+          <button class="info-close" id="infoClose" aria-label="关闭">×</button>
+        </div>
+        <h3 id="infoName">瓶罐回收模块</h3>
+        <p id="infoDesc">圆形投口 + 压缩翻板，2 × 80 L 可抽换内胆，透明观察窗让满溢状态可见。</p>
+        <dl class="info-specs" id="infoSpecs">
+          <div><dt>单仓容积</dt><dd>160 L</dd></div>
+          <div><dt>投口高度</dt><dd>1400 mm</dd></div>
+          <div><dt>清运方式</dt><dd>前开门抽换</dd></div>
+        </dl>
+        <div class="info-foot"><span class="dot"></span> 模块可独立拆装 · 4 人 2 h 完成整站组装</div>
+      </aside>
+
+      <div class="view-switch" id="viewSwitch">
+        <button data-view="hero" class="active">全景</button>
+        <button data-view="explode">结构</button>
+        <button data-view="front">正视图</button>
+        <button data-view="night">夜景</button>
+      </div>
+
+      <div class="hero-scroll">
+        <span>向下滚动</span>
+        <i></i>
+      </div>
+
+      <div class="hero-caption">
+        <span>01 — 主视角</span>
+        <span>拖拽旋转 · 滚轮缩放 · 点击模块查看</span>
+      </div>
+    </section>
+
+    <section class="chapter" id="problem">
+      <div class="chapter-head reveal">
+        <p class="kicker">01 / 问题</p>
+        <h2>不是没有分类桶，<br>而是没有一条<span class="serif">流线</span>。</h2>
+      </div>
+      <div class="problem-grid">
+        <article class="problem-card reveal">
+          <span class="num">A</span>
+          <h3>投放靠猜</h3>
+          <p>瓶罐、纸箱、电池混在同一只桶里。投口没有品类约束，也没有即时的重量与积分反馈，分类意愿在“下一次再说”里流失。</p>
+        </article>
+        <article class="problem-card reveal">
+          <span class="num">B</span>
+          <h3>清运靠喊</h3>
+          <p>满溢、异味、纸箱堆积，往往靠保洁人员巡楼发现。缺少满溢感知与清运工单，回收物在站内停留过久，站体成为新的“脏点”。</p>
+        </article>
+        <article class="problem-card reveal">
+          <span class="num">C</span>
+          <h3>去向靠问</h3>
+          <p>投进去之后发生了什么？没有数据、没有回路。学生无法确认自己的行为产生了多少减碳，校园也缺少可核算的循环资源账本。</p>
+        </article>
+      </div>
+      <div class="quote-band reveal">
+        <p class="serif">“回收站不该是校园里被绕开的地方，<br>而应该是一次短暂停留、一次交换、一次被看见的循环。”</p>
+        <span>设计出发点 · 2026.10</span>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="system">
+      <div class="chapter-head reveal">
+        <p class="kicker">02 / 系统</p>
+        <h2>一个站体，<br>两套<span class="serif">流线</span>。</h2>
+        <p class="chapter-lede">正面是“投”，背面是“取”。同一组模块，同时服务丢弃与获得，让资源在校园里多走一程。</p>
+      </div>
+
+      <div class="flow">
+        <div class="flow-side reveal">
+          <span class="flow-tag">FRONT / 投递面</span>
+          <ul>
+            <li><i>01</i>刷卡或扫码，识别身份</li>
+            <li><i>02</i>选择品类，投口指示灯亮起</li>
+            <li><i>03</i>称重 / 计数，自动核算积分</li>
+            <li><i>04</i>满溢 85% 触发清运工单</li>
+          </ul>
+        </div>
+        <div class="flow-visual reveal">
+          <img src="assets/flow.svg" alt="正面投递、背面取用的双面流线示意" loading="lazy">
+        </div>
+        <div class="flow-side reveal">
+          <span class="flow-tag accent">BACK / 取用面</span>
+          <ul>
+            <li><i>01</i>纸箱压扁后投入，背面免费取用</li>
+            <li><i>02</i>书籍取一放一，形成漂流书架</li>
+            <li><i>03</i>积分兑换文具、咖啡与公益捐赠</li>
+            <li><i>04</i>数据回流校园碳账本</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="strategy-grid">
+        <article class="strategy reveal"><span>01</span><h3>模块化</h3><p>600 mm 标准模数，五种功能单元可增删、可换位、可单独维修。</p></article>
+        <article class="strategy reveal"><span>02</span><h3>双面流</h3><p>投递与取用分置两侧，站体成为通道而非终点，提升停留与交换。</p></article>
+        <article class="strategy reveal"><span>03</span><h3>可拆解</h3><p>干连接节点、无胶粘接，95% 部件可现场拆换，整站可迁移复用。</p></article>
+        <article class="strategy reveal"><span>04</span><h3>可感知</h3><p>满溢、重量、开合与清运状态在线，校园循环资源第一次有了账本。</p></article>
+      </div>
+    </section>
+
+    <section class="chapter" id="modules">
+      <div class="chapter-head reveal">
+        <p class="kicker">03 / 模块</p>
+        <h2>五种功能，<br>一套<span class="serif">语法</span>。</h2>
+        <p class="chapter-lede">每个模块都是 600 × 900 mm 的独立单元：统一的骨架接口、统一的踢脚与檐口，内部按品类重新组织。</p>
+      </div>
+      <div class="module-grid">
+        <article class="module-card reveal" data-module="V01">
+          <div class="module-top"><span>V01</span><i style="--c:#d9f26b"></i></div>
+          <h3>瓶罐回收</h3>
+          <p>圆形投口、压缩翻板、透明观察窗。双 80 L 内胆，前开门整体抽换。</p>
+          <ul><li>160 L / 模块</li><li>Ø140 投口</li><li>HDPE 再生内胆</li></ul>
+        </article>
+        <article class="module-card reveal" data-module="P01">
+          <div class="module-top"><span>P01</span><i style="--c:#d9a45b"></i></div>
+          <h3>纸箱循环</h3>
+          <p>正面压扁投入，背面共享取箱。内部捆扎台与防潮内衬，让纸箱二次使用。</p>
+          <ul><li>300 L / 模块</li><li>500 × 130 投口</li><li>双面取放</li></ul>
+        </article>
+        <article class="module-card reveal" data-module="B01">
+          <div class="module-top"><span>B01</span><i style="--c:#8ae0c2"></i></div>
+          <h3>书物漂流</h3>
+          <p>四层开放格架，前后贯通。教材、小说、文具取一放一，形成微型共享书架。</p>
+          <ul><li>4 层 / 0.52 m 宽</li><li>前后贯通</li><li>可加装 PC 防雨门</li></ul>
+        </article>
+        <article class="module-card reveal" data-module="E01">
+          <div class="module-top"><span>E01</span><i style="--c:#d97b3f"></i></div>
+          <h3>电子小件</h3>
+          <p>独立防火电池格与锁闭抽屉，收充电宝、耳机、数据线等小件电子废弃物。</p>
+          <ul><li>防火隔热内衬</li><li>管理员钥匙 / 刷卡</li><li>独立清运</li></ul>
+        </article>
+        <article class="module-card reveal" data-module="S01">
+          <div class="module-top"><span>S01</span><i style="--c:#7fb6ff"></i></div>
+          <h3>智能终端</h3>
+          <p>21.5″ 竖屏、刷卡 / 扫码、称重与积分。电子纸低功耗常显，断网可离线记账。</p>
+          <ul><li>NFC + 二维码</li><li>4G Cat.1 / Wi-Fi</li><li>太阳能 300 W</li></ul>
+        </article>
+        <article class="module-card special reveal">
+          <div class="module-top"><span>+</span><i style="--c:#d9f26b"></i></div>
+          <h3>可生长的组合</h3>
+          <p>单列 1.2 m、标准岛式 3.0 m、长廊 n × 0.6 m。模块按院系废弃物结构自由配置。</p>
+          <ul><li>单列 / 双列 / 岛式</li><li>可外挂座椅与花箱</li><li>整站可迁移</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="chapter paper" id="structure">
+      <div class="chapter-head reveal">
+        <p class="kicker">04 / 结构</p>
+        <h2>像家具一样组装，<br>像设备一样<span class="serif">维护</span>。</h2>
+        <p class="chapter-lede">40 × 40 × 2.0 mm 镀锌方管骨架，模块之间采用燕尾卡扣 + 定位销干连接。无现场焊接、无结构胶，四人两小时完成整站。</p>
+      </div>
+      <figure class="wide-figure reveal">
+        <img src="assets/explode.png" alt="循归整站结构爆炸图" loading="lazy">
+        <figcaption><span>图 04-1</span> 整站爆炸轴测：光伏顶棚 / 模块化功能单元 / 干连接骨架 / 可调基座</figcaption>
+      </figure>
+      <div class="structure-notes">
+        <article class="reveal"><span>01</span><h3>顶棚与光伏</h3><p>3.2 × 1.1 m 一体雨棚，5° 排水坡；300 W 单晶硅组件，阴天续航 3 天。</p></article>
+        <article class="reveal"><span>02</span><h3>干连接节点</h3><p>燕尾卡扣承担水平剪力，M8 不锈钢防拆螺栓定位；单模块可独立拆下。</p></article>
+        <article class="reveal"><span>03</span><h3>可抽换内胆</h3><p>2 mm 再生 HDPE 内胆，带轮与提手；前开门后整体拉出，冲洗后回装。</p></article>
+        <article class="reveal"><span>04</span><h3>基础与调平</h3><p>四点 M10 膨胀螺栓 + ±20 mm 可调地脚；100 mm 踢脚防潮，底部走线。</p></article>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="detail">
+      <div class="chapter-head reveal">
+        <p class="kicker">05 / 细节</p>
+        <h2>把“愿意用”<br>做进<span class="serif">细节</span>里。</h2>
+      </div>
+      <div class="detail-grid">
+        <figure class="reveal"><img src="assets/detail-inlet.png" alt="瓶罐投口细节" loading="lazy"><figcaption>01 投口 / Ø140 铝合金喇叭口，内嵌硅胶防夹条</figcaption></figure>
+        <figure class="reveal"><img src="assets/detail-back.png" alt="背面共享取箱口细节" loading="lazy"><figcaption>02 共享取箱 / 自闭合门 + 内部防潮衬板</figcaption></figure>
+        <figure class="reveal"><img src="assets/detail-screen.png" alt="智能终端细节" loading="lazy"><figcaption>03 终端 / 21.5″ 竖屏 + 刷卡区 + 小票口</figcaption></figure>
+        <figure class="reveal"><img src="assets/detail-joint.png" alt="模块连接节点细节" loading="lazy"><figcaption>04 节点 / 燕尾卡扣 + 定位销，免工具拆装</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="specs">
+      <div class="chapter-head reveal">
+        <p class="kicker">06 / 参数</p>
+        <h2>可制造，<br>也可被<span class="serif">核算</span>。</h2>
+      </div>
+      <div class="spec-wrap">
+        <table class="spec-table reveal">
+          <thead><tr><th>项目</th><th>参数</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>整站尺寸</td><td>3000 × 900 × 2200 mm</td><td>五模块岛式，含光伏顶棚</td></tr>
+            <tr><td>标准模数</td><td>600 mm</td><td>宽 × 深 = 600 × 900 mm</td></tr>
+            <tr><td>有效容积</td><td>≈ 980 L</td><td>瓶罐 160 L / 纸类 300 L / 书物 220 L / 电子 120 L / 其他 180 L</td></tr>
+            <tr><td>骨架</td><td>40 × 40 × 2.0 mm 镀锌方管</td><td>Q235B，静电粉末喷涂</td></tr>
+            <tr><td>外挂板</td><td>8 mm 共挤木塑板</td><td>30% 回收塑料 + 木粉，耐候等级 4</td></tr>
+            <tr><td>内胆</td><td>2 mm 再生 HDPE</td><td>可整体抽出，高压水枪清洗</td></tr>
+            <tr><td>防护等级</td><td>IPX3 / 抗风 0.45 kN/m²</td><td>按湘潭 50 年一遇风压校核</td></tr>
+            <tr><td>供电</td><td>300 W 光伏 + 12 V 100 Ah</td><td>阴天续航 3 天，支持市电互补</td></tr>
+            <tr><td>整站重量</td><td>≈ 285 kg</td><td>含内胆与光伏，不含投放物</td></tr>
+            <tr><td>目标成本</td><td>¥ 8,600 / 站</td><td>小批量 BOM，量产目标 ¥ 6,800</td></tr>
+          </tbody>
+        </table>
+        <div class="spec-side reveal">
+          <figure><img src="assets/dimensions.png" alt="整站三视图与尺寸标注" loading="lazy"><figcaption>三视图 / 单位 mm</figcaption></figure>
+          <div class="carbon">
+            <span>单站年减碳估算</span>
+            <strong>≈ 4.8 <em>tCO₂e</em></strong>
+            <p>按年回收 PET 1.2 t、纸类 2.4 t 测算，口径见设计说明书第 8 章。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter paper" id="materials">
+      <div class="chapter-head reveal">
+        <p class="kicker">07 / 材料与工艺</p>
+        <h2>少一点复合材料，<br>多一点<span class="serif">可拆解</span>。</h2>
+      </div>
+      <div class="material-grid">
+        <div class="mat reveal"><span class="swatch wood"></span><h3>共挤木塑</h3><p>户外耐候、无甲醛添加；CNC 开料 + UV 涂层，可整板更换。</p><em>WPC · 8 mm</em></div>
+        <div class="mat reveal"><span class="swatch steel"></span><h3>热镀锌钢</h3><p>激光切割、数控折弯、机器人焊接，陶化后静电粉末喷涂。</p><em>Q235B · 2.0 mm</em></div>
+        <div class="mat reveal"><span class="swatch hdpe"></span><h3>再生 HDPE</h3><p>100% 回收料注塑内胆，耐酸碱、可高压冲洗，报废可再造粒。</p><em>rHDPE · 2 mm</em></div>
+        <div class="mat reveal"><span class="swatch alu"></span><h3>阳极氧化铝</h3><p>投口、包边与踢脚，哑光银；与木塑形成冷暖对比，耐指纹。</p><em>5052 · 1.5 mm</em></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="impact">
+      <div class="chapter-head reveal">
+        <p class="kicker">08 / 循环</p>
+        <h2>让每一次投放，<br>都有<span class="serif">回音</span>。</h2>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-num reveal"><strong>980</strong><span>L / 站有效容积</span></div>
+        <div class="impact-num reveal"><strong>85%</strong><span>满溢阈值 / 自动派单</span></div>
+        <div class="impact-num reveal"><strong>92%</strong><span>材料可回收率</span></div>
+        <div class="impact-num reveal"><strong>2 h</strong><span>4 人现场组装</span></div>
+      </div>
+      <div class="closing reveal">
+        <p class="serif">循归不是一个更大的垃圾桶。<br>它是一条让资源重新被看见的校园基础设施。</p>
+        <div class="closing-actions">
+          <a class="btn primary" href="docs/design-book.pdf" target="_blank" rel="noopener">阅读设计说明书</a>
+          <a class="btn ghost dark-text" href="https://github.com/SHU1-oss/campus-loop-station" target="_blank" rel="noopener">查看源代码</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">循归 <em>LOOPBACK</em></div>
+    <div class="footer-meta">
+      <span>“AI 想 AI 创”2026 年计算机 AI 设计大赛 · 赛道八 数媒静态设计（产品设计）</span>
+      <span>湘潭理工学院 · 计算机学院</span>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/SHU1-oss/campus-loop-station" target="_blank" rel="noopener">GitHub</a>
+      <a href="docs/design-book.pdf" target="_blank" rel="noopener">设计说明书</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#problem">问题</a><a href="#system">系统</a><a href="#modules">模块</a><a href="#structure">结构</a><a href="#specs">参数</a><a href="#impact">循环</a>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
