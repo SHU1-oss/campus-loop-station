@@ -82,4 +82,13 @@
   if (!webglOK()) {
     document.documentElement.classList.add('no-webgl');
   }
+
+  /* ---------- 4. 三维加载超时提示 ---------- */
+  setTimeout(function () {
+    var box = document.getElementById('sceneLoader');
+    if (!box || box.classList.contains('done')) return;
+    box.classList.add('stalled');
+    var msg = box.querySelector('p');
+    if (msg) msg.textContent = '三维加载较慢，可先下滑浏览图文内容';
+  }, 12000);
 })();

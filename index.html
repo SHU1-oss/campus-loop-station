@@ -16,6 +16,10 @@
 <body>
   <div id="scene-wrap" aria-hidden="true">
     <canvas id="scene"></canvas>
+    <div class="scene-loader" id="sceneLoader">
+      <span class="spinner"></span>
+      <p>正在加载三维模型…</p>
+    </div>
   </div>
 
   <header class="topbar" id="topbar">
@@ -67,6 +71,7 @@
           <div><strong>5 + 1</strong><span>功能模块 + 智能终端</span></div>
           <div><strong>92%</strong><span>材料可回收率</span></div>
         </div>
+        <a class="hero-3d-link" href="#stage">下滑进入三维互动 <span>↓</span></a>
       </div>
 
       <div class="hero-rail" id="moduleRail">
@@ -107,6 +112,28 @@
       <div class="hero-caption">
         <span>01 — 主视角</span>
         <span>拖拽旋转 · 滚轮缩放 · 点击模块查看</span>
+      </div>
+    </section>
+
+    <!-- 手机端三维互动舞台：桌面端隐藏 -->
+    <section class="stage" id="stage" aria-label="三维互动模型">
+      <div class="stage-head">
+        <p class="stage-kicker">3D / 互动模型</p>
+        <h2>拖一拖，<br>看看它怎么站。</h2>
+        <p>单指拖动旋转 · 双指捏合缩放 · 轻点模块查看参数</p>
+      </div>
+      <div class="stage-rail" role="group" aria-label="模块索引">
+        <button class="rail-item active" data-module="V01"><i>01</i><span>瓶罐</span></button>
+        <button class="rail-item" data-module="P01"><i>02</i><span>纸箱</span></button>
+        <button class="rail-item" data-module="B01"><i>03</i><span>书物</span></button>
+        <button class="rail-item" data-module="E01"><i>04</i><span>电子</span></button>
+        <button class="rail-item" data-module="S01"><i>05</i><span>终端</span></button>
+      </div>
+      <div class="stage-switch view-switch">
+        <button data-view="hero" class="active">全景</button>
+        <button data-view="explode">结构</button>
+        <button data-view="front">正视图</button>
+        <button data-view="night">夜景</button>
       </div>
     </section>
 

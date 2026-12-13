@@ -18,9 +18,10 @@ if (UI_OFF) document.body.classList.add('ui-off');
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: true, alpha: false, powerPreference: 'high-performance',
-  preserveDrawingBuffer: true,
+  preserveDrawingBuffer: SHOT,
 });
-renderer.setPixelRatio(SHOT ? 1 : Math.min(2, window.devicePixelRatio || 1));
+const NARROW = window.innerWidth <= 860;
+renderer.setPixelRatio(SHOT ? 1 : Math.min(NARROW ? 1.75 : 2, window.devicePixelRatio || 1));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -39,7 +40,7 @@ controls.target.set(-0.2, 1.02, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 2.4;
-controls.maxDistance = 13;
+controls.maxDistance = window.innerWidth <= 860 ? 18 : 13;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.minPolarAngle = 0.25;
 controls.enablePan = false;
@@ -95,7 +96,8 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2dc, 2.8);
 sun.position.set(6.2, 7.2, 3.6);
 sun.castShadow = true;
-sun.shadow.mapSize.set(QUALITY === 'high' ? 4096 : 2048, QUALITY === 'high' ? 4096 : 2048);
+const shadowSize = QUALITY === 'high' ? 4096 : (NARROW ? 1024 : 2048);
+sun.shadow.mapSize.set(shadowSize, shadowSize);
 sun.shadow.camera.left = -6;
 sun.shadow.camera.right = 6;
 sun.shadow.camera.top = 6;
@@ -128,6 +130,7 @@ scene.add(glowB);
 /* ---------------- 模型 ---------------- */
 const station = createStation();
 scene.add(station.group);
+if (params.get('debug') === '1') window.__DBG = { THREE, camera, controls, station };
 
 /* ---------------- 标注 ---------------- */
 const labelRenderer = new CSS2DRenderer();
@@ -149,6 +152,7 @@ const labels = [];
 labelData.forEach((d) => {
   const el = document.createElement('div');
   el.className = 'tag3d';
+  el.dataset.n = d.n;
   el.innerHTML = `<i>${d.n}</i><span>${d.t}</span>`;
   const obj = new CSS2DObject(el);
   obj.position.set(...d.p);
@@ -179,7 +183,7 @@ const ORTHO = ['front', 'side', 'top'];
 function fitForScreen(pos, target) {
   if (window.innerWidth > 860) return [pos, target];
   const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-  const k = Math.min(2.25, Math.max(1.4, 0.84 / Math.max(aspect, 0.3)));
+  const k = Math.min(2.4, Math.max(1.4, 0.92 / Math.max(aspect, 0.3)));
   const t = new THREE.Vector3(...target);
   const p = new THREE.Vector3(...pos).sub(t).multiplyScalar(k).add(t);
   p.y += 0.12;
@@ -255,6 +259,7 @@ if (VIEW.startsWith('detail')) {
 let nightOn = NIGHT || VIEW === 'night';
 function applyNight(on) {
   nightOn = on;
+  document.body.classList.toggle('night', on);
   glowA.intensity = on ? 6 : 0;
   glowB.intensity = on ? 5 : 0;
   sun.intensity = on ? 0.22 : (isOrtho ? 1.35 : 2.8);
@@ -328,11 +333,13 @@ function showInfo(id) {
   infoDesc.textContent = d.desc;
   infoSpecs.innerHTML = d.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   infoCard.classList.add('show');
+  document.body.classList.add('stage-focus');
   document.querySelectorAll('.rail-item').forEach((b) => b.classList.toggle('active', b.dataset.module === id));
 }
 function hideInfo() {
   activeModule = null;
   infoCard.classList.remove('show');
+  document.body.classList.remove('stage-focus');
   document.querySelectorAll('.rail-item').forEach((b) => b.classList.remove('active'));
 }
 document.getElementById('infoClose')?.addEventListener('click', () => {
@@ -353,8 +360,15 @@ function flyTo(pos, target, dur = 900) {
 function focusModule(id) {
   const p = station.focusPoints[id];
   if (!p) return;
+  document.querySelectorAll('.rail-item').forEach((x) => {
+    x.classList.toggle('active', x.dataset.module === id);
+  });
   const target = [p.x, 1.18, 0.05];
-  const pos = [p.x + 1.55, 1.85, 2.55];
+  let pos = [p.x + 1.55, 1.85, 2.55];
+  if (window.innerWidth <= 860) {
+    const t = new THREE.Vector3(p.x, 1.18, 0.05);
+    pos = new THREE.Vector3(...pos).sub(t).multiplyScalar(1.7).add(t).toArray();
+  }
   flyTo(pos, target, 950);
   showInfo(id);
 }
@@ -387,7 +401,9 @@ canvas.addEventListener('pointerup', (e) => {
 document.querySelectorAll('.rail-item').forEach((b) => {
   b.addEventListener('click', () => {
     focusModule(b.dataset.module);
-    if (window.scrollY > 10) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!b.closest('.stage-rail') && window.scrollY > 10) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   });
 });
 document.querySelectorAll('.module-card[data-module]').forEach((c) => {
@@ -399,16 +415,23 @@ document.querySelectorAll('.module-card[data-module]').forEach((c) => {
 
 /* 视图按钮 */
 let exploded = VIEW === 'explode';
-document.querySelectorAll('#viewSwitch button').forEach((b) => {
+document.querySelectorAll('.view-switch button').forEach((b) => {
   b.addEventListener('click', () => {
     const v = b.dataset.view;
-    document.querySelectorAll('#viewSwitch button').forEach((x) => x.classList.remove('active'));
-    b.classList.add('active');
+    document.querySelectorAll('.view-switch button').forEach((x) => {
+      x.classList.toggle('active', x.dataset.view === v);
+    });
     hideInfo();
+    document.body.classList.toggle('stage-focus', v !== 'hero');
     if (v === 'explode') {
       exploded = true;
       labels.forEach((l) => (l.visible = true));
-      flyTo(VIEWS.explode.pos, VIEWS.explode.target, 900);
+      let ep = VIEWS.explode.pos;
+      if (window.innerWidth <= 860) {
+        const t = new THREE.Vector3(...VIEWS.explode.target);
+        ep = new THREE.Vector3(...ep).sub(t).multiplyScalar(1.55).add(t).toArray();
+      }
+      flyTo(ep, VIEWS.explode.target, 900);
     } else if (v === 'front') {
       exploded = false;
       labels.forEach((l) => (l.visible = false));
@@ -435,6 +458,13 @@ const onScroll = () => topbar?.classList.toggle('solid', window.scrollY > 60);
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+/* 离开首屏 / 三维舞台后收起模块卡片 */
+const stageSection = document.getElementById('stage');
+window.addEventListener('scroll', () => {
+  if (!stageSection || !infoCard.classList.contains('show')) return;
+  if (window.scrollY > stageSection.offsetTop + stageSection.offsetHeight - 160) hideInfo();
+}, { passive: true });
+
 const menu = document.getElementById('mobileMenu');
 document.getElementById('menuBtn')?.addEventListener('click', () => menu?.classList.toggle('open'));
 menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')));
@@ -442,6 +472,18 @@ menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => men
 /* ---------------- 渲染循环 ---------------- */
 const clock = new THREE.Clock();
 let explodeT = exploded ? 1 : 0;
+let firstFrame = true;
+
+/* 滚出首屏 + 三维舞台后暂停渲染，降低手机负担 */
+let renderLimit = 0;
+function measureRenderLimit() {
+  const hero = document.querySelector('.hero');
+  const stageEl = document.getElementById('stage');
+  renderLimit = (hero ? hero.offsetHeight : 0) + (stageEl ? stageEl.offsetHeight : 0) + 80;
+}
+measureRenderLimit();
+window.addEventListener('resize', measureRenderLimit);
+window.addEventListener('load', measureRenderLimit);
 
 function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
@@ -476,8 +518,15 @@ function animate() {
     station.materials.led.emissiveIntensity = 3.6 + Math.sin(t * 1.4) * 0.5;
   }
 
-  renderer.render(scene, activeCamera);
-  labelRenderer.render(scene, activeCamera);
+  if (SHOT || window.scrollY <= renderLimit) {
+    renderer.render(scene, activeCamera);
+    labelRenderer.render(scene, activeCamera);
+  }
+  if (firstFrame) {
+    firstFrame = false;
+    document.getElementById('sceneLoader')?.classList.add('done');
+    window.__READY__ = true;
+  }
 }
 animate();
 
@@ -496,7 +545,7 @@ window.addEventListener('resize', resize);
 
 /* 供截图脚本等待 */
 window.__READY__ = false;
-setTimeout(() => { window.__READY__ = true; }, VIEW.startsWith('detail') ? 900 : 600);
+setTimeout(() => { window.__READY__ = true; }, 12000);
 
 if (SHOT) {
   // 截图时暂停自动动画，保持稳定构图
