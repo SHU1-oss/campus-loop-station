@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#0e2a24">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.js" } }
   </script>
@@ -154,8 +155,8 @@
             <li><i>04</i>满溢 85% 触发清运工单</li>
           </ul>
         </div>
-        <div class="flow-visual reveal">
-          <img src="assets/flow.svg" alt="正面投递、背面取用的双面流线示意" loading="lazy">
+        <div class="flow-visual">
+          <img src="assets/flow.svg" alt="正面投递、背面取用的双面流线示意" width="760" height="470" decoding="async">
         </div>
         <div class="flow-side reveal">
           <span class="flow-tag accent">BACK / 取用面</span>
@@ -228,8 +229,11 @@
         <h2>像家具一样组装，<br>像设备一样<span class="serif">维护</span>。</h2>
         <p class="chapter-lede">40 × 40 × 2.0 mm 镀锌方管骨架，模块之间采用燕尾卡扣 + 定位销干连接。无现场焊接、无结构胶，四人两小时完成整站。</p>
       </div>
-      <figure class="wide-figure reveal">
-        <img src="assets/explode.png" alt="循归整站结构爆炸图" loading="lazy">
+      <figure class="wide-figure">
+        <picture>
+          <source srcset="assets/explode.webp" type="image/webp">
+          <img src="assets/explode.png" alt="循归整站结构爆炸图" width="1140" height="788" decoding="async">
+        </picture>
         <figcaption><span>图 04-1</span> 整站爆炸轴测：光伏顶棚 / 模块化功能单元 / 干连接骨架 / 可调基座</figcaption>
       </figure>
       <div class="structure-notes">
@@ -246,10 +250,10 @@
         <h2>把“愿意用”<br>做进<span class="serif">细节</span>里。</h2>
       </div>
       <div class="detail-grid">
-        <figure class="reveal"><img src="assets/detail-inlet.png" alt="瓶罐投口细节" loading="lazy"><figcaption>01 投口 / Ø140 铝合金喇叭口，内嵌硅胶防夹条</figcaption></figure>
-        <figure class="reveal"><img src="assets/detail-back.png" alt="背面共享取箱口细节" loading="lazy"><figcaption>02 共享取箱 / 自闭合门 + 内部防潮衬板</figcaption></figure>
-        <figure class="reveal"><img src="assets/detail-screen.png" alt="智能终端细节" loading="lazy"><figcaption>03 终端 / 21.5″ 竖屏 + 刷卡区 + 小票口</figcaption></figure>
-        <figure class="reveal"><img src="assets/detail-joint.png" alt="模块连接节点细节" loading="lazy"><figcaption>04 节点 / 燕尾卡扣 + 定位销，免工具拆装</figcaption></figure>
+        <figure><picture><source srcset="assets/detail-inlet.webp" type="image/webp"><img src="assets/detail-inlet.png" alt="瓶罐投口细节" width="1000" height="750" decoding="async"></picture><figcaption>01 投口 / Ø140 铝合金喇叭口，内嵌硅胶防夹条</figcaption></figure>
+        <figure><picture><source srcset="assets/detail-back.webp" type="image/webp"><img src="assets/detail-back.png" alt="背面共享取箱口细节" width="1000" height="750" decoding="async"></picture><figcaption>02 共享取箱 / 自闭合门 + 内部防潮衬板</figcaption></figure>
+        <figure><picture><source srcset="assets/detail-screen.webp" type="image/webp"><img src="assets/detail-screen.png" alt="智能终端细节" width="1200" height="900" decoding="async"></picture><figcaption>03 终端 / 21.5″ 竖屏 + 刷卡区 + 小票口</figcaption></figure>
+        <figure><picture><source srcset="assets/detail-joint.webp" type="image/webp"><img src="assets/detail-joint.png" alt="模块连接节点细节" width="1000" height="750" decoding="async"></picture><figcaption>04 节点 / 燕尾卡扣 + 定位销，免工具拆装</figcaption></figure>
       </div>
     </section>
 
@@ -274,8 +278,8 @@
             <tr><td>目标成本</td><td>¥ 8,600 / 站</td><td>小批量 BOM，量产目标 ¥ 6,800</td></tr>
           </tbody>
         </table>
-        <div class="spec-side reveal">
-          <figure><img src="assets/dimensions.png" alt="整站三视图与尺寸标注" loading="lazy"><figcaption>三视图 / 单位 mm</figcaption></figure>
+        <div class="spec-side">
+          <figure><picture><source srcset="assets/dimensions.webp" type="image/webp"><img src="assets/dimensions.png" alt="整站三视图与尺寸标注" width="2200" height="1424" decoding="async"></picture><figcaption>三视图 / 单位 mm</figcaption></figure>
           <div class="carbon">
             <span>单站年减碳估算</span>
             <strong>≈ 4.8 <em>tCO₂e</em></strong>
@@ -336,6 +340,7 @@
     <a href="#problem">问题</a><a href="#system">系统</a><a href="#modules">模块</a><a href="#structure">结构</a><a href="#specs">参数</a><a href="#impact">循环</a>
   </div>
 
+  <script src="js/boot.js" defer></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
