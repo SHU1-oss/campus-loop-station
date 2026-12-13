@@ -59,7 +59,7 @@ python -m http.server 8000
 
 ## 许可证
 
-源代码以 [MIT License](LICENSE) 开源。第三方组件许可见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
+源代码以 [MIT License](LICENSE) 开源。第三方组件许可见 [THIRD_PARTY_LICENSES.pdf](THIRD_PARTY_LICENSES.pdf)。
 
 ## 团队
 
