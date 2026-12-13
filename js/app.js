@@ -324,6 +324,28 @@ const infoDesc = document.getElementById('infoDesc');
 const infoSpecs = document.getElementById('infoSpecs');
 
 let activeModule = null;
+
+/* 操作三维时收起左侧文字面板，结束操作后恢复 */
+let immersiveTimer = null;
+const heroCopy = document.querySelector('.hero-copy');
+
+/* 部分设备在三维持续渲染时会延迟 CSS 过渡甚至不启动过渡，
+   导致面板卡在可见状态；这里直接写内联样式，保证各端即时收起/恢复。 */
+function setHeroCopyHidden(hide) {
+  if (!heroCopy) return;
+  heroCopy.style.transition = 'none';
+  heroCopy.style.opacity = hide ? '0' : '1';
+  heroCopy.style.transform = hide ? 'translateY(10px)' : 'none';
+  heroCopy.style.visibility = hide ? 'hidden' : 'visible';
+  heroCopy.setAttribute('aria-hidden', hide ? 'true' : 'false');
+}
+
+function setImmersive(on) {
+  clearTimeout(immersiveTimer);
+  document.body.classList.toggle('immersive', on);
+  setHeroCopyHidden(on);
+}
+
 function showInfo(id) {
   const d = INFO[id];
   if (!d) return;
@@ -334,12 +356,14 @@ function showInfo(id) {
   infoSpecs.innerHTML = d.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   infoCard.classList.add('show');
   document.body.classList.add('stage-focus');
+  setImmersive(true);
   document.querySelectorAll('.rail-item').forEach((b) => b.classList.toggle('active', b.dataset.module === id));
 }
 function hideInfo() {
   activeModule = null;
   infoCard.classList.remove('show');
   document.body.classList.remove('stage-focus');
+  setImmersive(false);
   document.querySelectorAll('.rail-item').forEach((b) => b.classList.remove('active'));
 }
 document.getElementById('infoClose')?.addEventListener('click', () => {
@@ -397,6 +421,31 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
+/* 拖拽 / 滚轮缩放时收起左侧文字面板 */
+let pressPt = null;
+canvas.addEventListener('pointerdown', (e) => {
+  pressPt = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!pressPt) return;
+  if (Math.hypot(e.clientX - pressPt.x, e.clientY - pressPt.y) > 8) setImmersive(true);
+});
+window.addEventListener('pointerup', () => {
+  if (!pressPt) return;
+  pressPt = null;
+  clearTimeout(immersiveTimer);
+  if (!activeModule) {
+    immersiveTimer = setTimeout(() => setImmersive(false), 320);
+  }
+});
+canvas.addEventListener('wheel', () => {
+  setImmersive(true);
+  clearTimeout(immersiveTimer);
+  immersiveTimer = setTimeout(() => {
+    if (!activeModule) setImmersive(false);
+  }, 800);
+}, { passive: true });
+
 /* 底部索引 & 卡片 */
 document.querySelectorAll('.rail-item').forEach((b) => {
   b.addEventListener('click', () => {
@@ -444,6 +493,7 @@ document.querySelectorAll('.view-switch button').forEach((b) => {
       exploded = false;
       labels.forEach((l) => (l.visible = false));
       flyTo(VIEWS.hero.pos, VIEWS.hero.target, 900);
+      setImmersive(false);
     }
   });
 });

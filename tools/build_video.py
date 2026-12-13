@@ -494,10 +494,73 @@ def render_slides():
     return paths
 
 
+def trimmed_voice(i):
+    """去掉 TTS 平台自动追加在结尾的“该音频由 AI 生成”声明。"""
+    src = AUDIO / f"s{i}.mp3"
+    dst = AUDIO / f"s{i}_voice.mp3"
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+        return dst
+
+    probe = subprocess.run([FFMPEG, "-hide_banner", "-i", str(src)],
+                           capture_output=True, text=True, errors="replace").stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe)
+    total = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0
+
+    detect = subprocess.run(
+        [FFMPEG, "-hide_banner", "-i", str(src), "-af", "silencedetect=n=-38dB:d=0.4",
+         "-f", "null", "-"],
+        capture_output=True, text=True, errors="replace").stderr
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", detect)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", detect)]
+
+    cut = total
+    if starts and ends:
+        tail = total - ends[-1]
+        # 结尾 1.0~2.2 秒的独立语音即平台声明，切在最后一段静音之后
+        if 1.0 < tail < 2.2:
+            cut = starts[-1] + 0.3
+
+    subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                    "-i", str(src), "-t", f"{cut:.2f}",
+                    "-c:a", "libmp3lame", "-b:a", "192k", str(dst)], check=True)
+    print("VOICE", dst.name, "cut", round(cut, 2), "/", round(total, 2))
+    return dst
+
+
+def render_zoom_segment(slide, dur, zoom_in, out_path):
+    """逐帧亚像素裁切推拉，避免 ffmpeg zoompan 的整像素抖动。"""
+    fps = 30
+    n = max(2, int(round(dur * fps)))
+    im = Image.open(slide).convert("RGB")
+    sw, sh = im.size
+    z0, z1 = (1.0, 1.055) if zoom_in else (1.055, 1.0)
+    vf = (f"fade=t=in:st=0:d=0.45,"
+          f"fade=t=out:st={max(0.0, dur - 0.55):.3f}:d=0.55,format=yuv420p")
+    cmd = [
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080",
+        "-r", str(fps), "-i", "-",
+        "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", "22",
+        "-r", str(fps), "-pix_fmt", "yuv420p", str(out_path),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    try:
+        for k in range(n):
+            z = z0 + (z1 - z0) * (k / (n - 1))
+            w, h = sw / z, sh / z
+            box = ((sw - w) / 2.0, (sh - h) / 2.0,
+                   (sw + w) / 2.0, (sh + h) / 2.0)
+            frame = im.resize((1920, 1080), Image.BICUBIC, box=box)
+            proc.stdin.write(frame.tobytes())
+    finally:
+        proc.stdin.close()
+        proc.wait()
+
+
 def audio_durations():
     durs = []
     for i in range(1, 9):
-        p = AUDIO / f"s{i}.mp3"
+        p = trimmed_voice(i)
         out = subprocess.run([FFMPEG, "-hide_banner", "-i", str(p)],
                              capture_output=True, text=True, errors="replace").stderr
         m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", out)
@@ -525,24 +588,7 @@ def build_video():
         i, d = sc["idx"], sc["dur"]
         seg = OUT / f"_seg{i}.mp4"
         zoom_in = i % 2 == 1
-        zexpr = (f"min(1.0+0.00013*on,1.055)" if zoom_in else f"max(1.055-0.00013*on,1.0)")
-        vf = (
-            "scale=2640:1485,"
-            f"zoompan=z='{zexpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-            f":d=1:s=1920x1080:fps=30,"
-            f"fade=t=in:st=0:d=0.45,fade=t=out:st={d - 0.55:.3f}:d=0.55,"
-            "format=yuv420p"
-        )
-        cmd = [
-            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-            "-loop", "1", "-framerate", "30", "-t", f"{d:.3f}",
-            "-i", str(SLIDES / f"s{i}.png"),
-            "-vf", vf,
-            "-c:v", "libx264", "-preset", "medium", "-crf", "22",
-            "-r", "30", "-pix_fmt", "yuv420p",
-            str(seg),
-        ]
-        subprocess.run(cmd, check=True)
+        render_zoom_segment(SLIDES / f"s{i}.png", d, zoom_in, seg)
         segs.append(seg)
         print("SEG", seg.name, round(d, 2))
 
