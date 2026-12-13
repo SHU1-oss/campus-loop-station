@@ -578,7 +578,8 @@ def build_video():
     t = 0.0
     for i, dur in enumerate(durs, start=1):
         d = lead + dur + tail
-        scenes.append({"idx": i, "start": t, "dur": d, "audio": AUDIO / f"s{i}.mp3"})
+        scenes.append({"idx": i, "start": t, "dur": d, "voice_dur": dur,
+                       "audio": trimmed_voice(i)})
         t += d
     total = t
     print("TOTAL", round(total, 2), "s")
@@ -610,6 +611,7 @@ def build_video():
         filters.append(
             f"[{n}:a]aresample=44100,"
             "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,"
+            f"atrim=duration={sc['voice_dur']:.3f},asetpts=PTS-STARTPTS,"
             f"adelay={ms}|{ms}[a{n}]"
         )
     mix = "".join(f"[a{n}]" for n in range(1, 9))
